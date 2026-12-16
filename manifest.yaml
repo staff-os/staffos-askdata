@@ -1,0 +1,58 @@
+schemaVersion: "1.0"
+product:
+  key: askdata
+  name: 智能问数
+  version: 0.5.0
+  productLine: DATA
+  embedMode: iframe-sdk
+  sort: 35
+  description: 授权范围内的通用数据集分析、销售指标查询、比较和追问
+routing:
+  frontend:
+    mountPath: /apps/askdata
+    uri: http://askdata-web:80
+    requiredPermission: askdata:entry
+  backend:
+    mountPath: /api/askdata
+    uri: http://askdata-api:21130
+    stripPrefix: 2
+    healthCheck: /healthz
+    responseTimeoutMs: 30000
+menus:
+  - code: askdata:entry
+    name: 智能问数
+    path: /
+    permissions:
+      - {code: "askdata:catalog:read", name: 查看问数口径, type: API, method: GET, url: /catalog}
+      - {code: "askdata:query:feedback", name: 提交问数反馈, type: API, method: POST, url: /feedback}
+      - {code: "askdata:query:run", name: 查询、交叉分组、追问与个人收藏, type: API, method: POST, url: /ask}
+      - {code: "askdata:source:read", name: 连接列表, type: API, method: GET, url: /sources}
+      - {code: "askdata:source:manage", name: 维护数据源与连接属性, type: API, method: POST, url: /sources}
+      - {code: "askdata:source:test", name: 测试只读连接, type: API, method: POST, url: /sources/test}
+      - {code: "askdata:source:inspect", name: 探查结构, type: API, method: POST, url: /sources/metadata}
+      - {code: "askdata:source:preview", name: 预览样本, type: API, method: POST, url: /sources/preview}
+      - {code: "askdata:source:validate", name: 数据集预览、映射、对账与历史核对, type: API, method: POST, url: /datasets/validate}
+      - {code: "askdata:source:publish", name: 发布、撤回、回退与历史恢复, type: API, method: POST, url: /datasets/publish}
+      - {code: "askdata:source:history", name: 同步记录, type: API, method: GET, url: /sync-runs}
+      - {code: "askdata:access:manage", name: 管理数据授权与批量改期停用, type: API, method: POST, url: /policies}
+      - {code: "askdata:access:read", name: 查看授权与版本, type: API, method: GET, url: /policies}
+      - {code: "askdata:audit:read", name: 检索访问审计, type: API, method: GET, url: /audit}
+      - {code: "askdata:definition:read", name: 业务语义与指标目录, type: API, method: GET, url: /definitions}
+      - {code: "askdata:definition:edit", name: 编辑术语、指标及个人草稿, type: API, method: POST, url: /definitions}
+      - {code: "askdata:definition:preview", name: 试算口径、多值条件与取数时点, type: API, method: POST, url: /definitions/preview}
+      - {code: "askdata:definition:field", name: 管理字段绑定, type: API, method: POST, url: /definitions/field}
+      - {code: "askdata:definition:restore", name: 恢复历史口径, type: API, method: POST, url: /definitions/restore}
+      - {code: "askdata:definition:approve", name: 审核语义与指标, type: API, method: POST, url: /definitions/review}
+      - {code: "askdata:board:read", name: 查看看板, type: API, method: GET, url: /boards}
+      - {code: "askdata:board:edit", name: 保存看板和换版, type: API, method: POST, url: /boards}
+      - {code: "askdata:board:review", name: 复核看板共享, type: API, method: POST, url: /boards/review}
+      - {code: "askdata:board:render", name: 看板联动、多级下钻和换版对账, type: API, method: POST, url: /boards/render}
+roleTemplates:
+  - code: askdata:reader
+    name: 问数用户
+    strategy: init_only
+    grants: ["askdata:entry", "askdata:catalog:read", "askdata:query:run", "askdata:query:feedback", "askdata:board:read", "askdata:board:render", "askdata:definition:read"]
+  - code: askdata:steward
+    name: 问数数据管理员
+    strategy: init_only
+    grants: ["askdata:entry", "askdata:catalog:read", "askdata:query:run", "askdata:query:feedback", "askdata:source:read", "askdata:source:manage", "askdata:source:test", "askdata:source:inspect", "askdata:source:preview", "askdata:source:validate", "askdata:source:publish", "askdata:source:history", "askdata:access:manage", "askdata:access:read", "askdata:audit:read", "askdata:definition:read", "askdata:definition:edit", "askdata:definition:preview", "askdata:definition:field", "askdata:definition:restore", "askdata:definition:approve", "askdata:board:read", "askdata:board:edit", "askdata:board:review", "askdata:board:render"]

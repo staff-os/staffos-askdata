@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.staffos.local/platform/product-manifest/v1.0.json",
+  "title": "Platform Product Manifest",
+  "description": "Declarative product integration contract for platform-iam, platform-gateway, and platform-portal.",
+  "type": "object",
+  "required": ["schemaVersion", "product", "routing"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Manifest schema version."
+    },
+    "product": {
+      "type": "object",
+      "required": ["key", "name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,31}$",
+          "description": "Globally unique product identifier (lowercase, e.g. analytics, aihub)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "productLine": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][0-9A-Za-z.-]+)?$"
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "embedMode": {
+          "type": "string",
+          "enum": ["iframe", "iframe-sdk", "wujie"],
+          "default": "iframe-sdk"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 512
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "frontend": {
+          "type": "object",
+          "required": ["mountPath", "uri"],
+          "additionalProperties": false,
+          "properties": {
+            "mountPath": {
+              "type": "string",
+              "pattern": "^/apps/[a-z][a-z0-9_-]{1,31}$"
+            },
+            "uri": { "$ref": "#/$defs/upstreamUri" },
+            "healthCheck": { "type": "string", "default": "/index.html" },
+            "requiredPermission": { "$ref": "#/$defs/semanticCode" }
+          }
+        },
+        "backend": {
+          "type": "object",
+          "required": ["mountPath", "uri"],
+          "additionalProperties": false,
+          "properties": {
+            "mountPath": {
+              "type": "string",
+              "pattern": "^/api/[a-z][a-z0-9_-]{1,31}$"
+            },
+            "stripPrefix": { "type": "integer", "minimum": 0, "maximum": 4, "default": 2 },
+            "uri": { "$ref": "#/$defs/upstreamUri" },
+            "healthCheck": { "type": "string", "default": "/actuator/health" },
+            "connectTimeoutMs": { "type": "integer", "minimum": 500, "maximum": 60000, "default": 3000 },
+            "responseTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 1800000, "default": 300000 },
+            "ssePaths": { "type": "array", "items": { "type": "string", "pattern": "^/.*" } },
+            "publicPaths": { "type": "array", "items": { "type": "string", "pattern": "^/.*" } }
+          }
+        },
+        "mcp": {
+          "type": "object",
+          "required": ["catalogKey", "uri"],
+          "additionalProperties": false,
+          "properties": {
+            "catalogKey": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,31}$" },
+            "uri": { "$ref": "#/$defs/upstreamUri" },
+            "transport": { "type": "string", "enum": ["streamable-http", "sse"], "default": "streamable-http" }
+          }
+        }
+      }
+    },
+    "oauthClient": {
+      "type": "object",
+      "required": ["clientId", "grantTypes"],
+      "additionalProperties": false,
+      "properties": {
+        "clientId": { "type": "string", "pattern": "^[a-zA-Z0-9._-]{3,128}$" },
+        "grantTypes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "authorization_code",
+              "refresh_token",
+              "client_credentials",
+              "urn:staffos:params:oauth:grant-type:password_ext"
+            ]
+          }
+        },
+        "scopes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "redirectUris": { "type": "array", "uniqueItems": true, "items": { "type": "string", "format": "uri" } },
+        "requirePkce": { "type": "boolean", "default": true }
+      }
+    },
+    "menus": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/menuItem" }
+    },
+    "mcpTools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "toolName", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "$ref": "#/$defs/semanticCode" },
+          "toolName": { "type": "string", "pattern": "^[a-zA-Z0-9._-]{1,128}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": { "type": "string", "maxLength": 512 },
+          "auditEnabled": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    "roleTemplates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "name", "grants"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "$ref": "#/$defs/semanticCode" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": { "type": "string", "maxLength": 512 },
+          "strategy": {
+            "type": "string",
+            "enum": ["additive", "init_only", "pending_approval"],
+            "default": "additive"
+          },
+          "grants": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/semanticCode" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "upstreamUri": {
+      "type": "string",
+      "pattern": "^(lb://[a-zA-Z0-9._-]+(/.*)?|https?://[^\\s]+)$"
+    },
+    "semanticCode": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}(:[a-z0-9_-]+)+$",
+      "maxLength": 160
+    },
+    "permissionItem": {
+      "type": "object",
+      "required": ["code", "name", "method", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "$ref": "#/$defs/semanticCode" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["BUTTON", "API"], "default": "BUTTON" },
+        "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "*"] },
+        "url": { "type": "string", "pattern": "^/.*", "maxLength": 512 },
+        "dataRange": { "type": "boolean", "default": false },
+        "maskFields": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+        "vaultConfirm": { "type": "boolean", "default": false },
+        "auditEnabled": { "type": "boolean", "default": true }
+      }
+    },
+    "menuItem": {
+      "type": "object",
+      "required": ["code", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "$ref": "#/$defs/semanticCode" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "path": { "type": "string", "pattern": "^(/.*|https?://.*)$", "maxLength": 256 },
+        "icon": { "type": "string", "maxLength": 128 },
+        "sort": { "type": "integer", "minimum": 0, "default": 100 },
+        "hidden": { "type": "boolean", "default": false },
+        "openMode": { "type": "string", "enum": ["tab", "self", "blank", "dialog"], "default": "tab" },
+        "permissions": { "type": "array", "items": { "$ref": "#/$defs/permissionItem" } },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } }
+      }
+    }
+  }
+}

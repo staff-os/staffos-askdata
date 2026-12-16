@@ -1,0 +1,17 @@
+server:
+  port: 21130
+  tomcat:
+    max-http-form-post-size: 3MB
+spring:
+  application:
+    name: staffos-askdata
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+  datasource:
+    hikari:
+      maximum-pool-size: 12
+      connection-timeout: 4500
+  flyway:
+    enabled: true

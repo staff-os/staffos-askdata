@@ -1,0 +1,12 @@
+{
+  "host": "192.0.2.60",
+  "services": {
+    "app": "test"
+  },
+  "release": "source-bbbbbbbb",
+  "published": [
+    {
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

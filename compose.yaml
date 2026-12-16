@@ -1,0 +1,4 @@
+name: askdata
+include:
+  - path: deploy/pilot.yaml
+    env_file: deploy/.env

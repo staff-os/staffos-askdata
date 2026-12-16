@@ -1,0 +1,7 @@
+{
+  "tenant": 1,
+  "batch": "sales-20261214-r1",
+  "end_exclusive": "2026-12-14",
+  "previous": {"count": 4, "paid": 105000000, "refund": 5000000},
+  "current": {"count": 4, "paid": 90000000, "refund": 10000000}
+}

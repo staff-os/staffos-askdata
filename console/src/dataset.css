@@ -1,0 +1,460 @@
+.ds {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ds fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ds button,
+.ds h2,
+.ds h3,
+.ds .journey,
+.ds .journey span,
+.ds .join-bar,
+.ds .dsbar,
+.ds .quality-line,
+.ds .dsfoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds h2,
+.ds h3,
+.ds .row {
+  margin: 0;
+}
+.ds h3 {
+  font-size: 15px;
+}
+.ds h3 svg,
+.ds h2 svg,
+.ds .now,
+.ds .live {
+  color: var(--green);
+  flex: none;
+}
+.ds button {
+  justify-content: center;
+}
+.ds .title {
+  margin: 14px 0 20px;
+}
+.ds .dsbar,
+.ds .dsfoot,
+.ds .quality-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ds .dsbar:not(:last-child) {
+  margin-bottom: 18px;
+}
+.ds .find {
+  position: relative;
+  margin: 0;
+  width: min(100%, 300px);
+}
+.ds .find svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: var(--muted);
+}
+.ds .find input {
+  padding: 8px 12px 8px 36px;
+  margin: 0;
+}
+.ds .dataset-item {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) minmax(150px, 1fr) 115px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--edge);
+}
+.ds .dataset-item small,
+.ds .fieldrow small {
+  display: block;
+  margin-top: 4px;
+}
+.ds .nothing {
+  padding: 52px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.ds .nothing h3 {
+  color: var(--ink);
+  margin: 10px 0;
+  justify-content: center;
+}
+.ds .nothing button {
+  margin: 12px auto;
+}
+.ds .journey {
+  gap: 18px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.ds .journey span.now {
+  font-weight: 600;
+}
+.ds .journey i {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--panel);
+  font-style: normal;
+}
+.ds .journey .now i {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+.ds .ds-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 14px 0;
+}
+.ds .relation {
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 18px;
+  min-width: 0;
+}
+.ds .relation h3,
+.ds .relation button {
+  margin-bottom: 16px;
+}
+.ds .aside {
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-style: dashed;
+}
+.ds .join-bar,
+.ds .facts {
+  background: var(--tint);
+  border-radius: 8px;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 16px;
+}
+.ds .fieldrow {
+  display: grid;
+  grid-template-columns:
+    minmax(140px, 2fr) minmax(125px, 1fr) minmax(115px, 1.4fr)
+    minmax(94px, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.ds .fieldrow.heading {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 600;
+}
+.ds .fieldrow.included {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.ds .fieldrow select,
+.ds .fieldrow input {
+  margin: 0;
+  padding: 7px 10px;
+}
+.ds .fieldrow input:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+.ds .facts {
+  display: flex;
+  justify-content: space-around;
+  margin: 18px 0 26px;
+}
+.ds .facts b {
+  display: block;
+  color: var(--green);
+  font-size: 22px;
+}
+.ds .quality-line,
+.ds .ds-plot {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.ds .quality-line small {
+  margin-left: 8px;
+}
+.ds .dsfoot {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 20px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 -5px 16px #10274a08;
+}
+.ds .warning {
+  color: #b74222;
+}
+:root[data-theme="dark"] .ds .warning {
+  color: #ffaf98;
+}
+.ds .ds-controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  margin-top: 22px;
+}
+.ds .ds-total {
+  font-size: 32px;
+  color: var(--green);
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+.ds .ds-plot {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 2fr 1fr 0.5fr;
+  text-align: right;
+  gap: 12px;
+}
+.ds .ds-plot > :first-child,
+.ds .ds-plot small {
+  text-align: left;
+}
+.ds .ds-plot i {
+  display: block;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.ds .ds-plot i.negative {
+  background: #bd6024;
+}
+@media (max-width: 1100px) {
+  .ds .dataset-item {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .ds .ds-two,
+  .ds .dataset-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ds .fieldrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 8px;
+    gap: 9px;
+  }
+  .ds .fieldrow.heading {
+    display: none;
+  }
+  .ds .journey {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .ds .journey span {
+    gap: 4px;
+  }
+  .ds section {
+    padding: 14px;
+  }
+  .ds .dsbar {
+    gap: 14px;
+  }
+  .ds .ds-plot {
+    grid-template-columns: 1fr 1fr 1fr 0.5fr;
+    gap: 6px;
+  }
+}
+
+.ds .source-scope {
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ds .source-scope select {
+  width: min(100%, 330px);
+  margin: 0;
+}
+.ds .match-line {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.ds .match-line + h3 {
+  margin-top: 22px;
+}
+.ds .match-line div {
+  display: flex;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.ds .match-line .meter {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--edge);
+  overflow: hidden;
+}
+.ds .meter i {
+  height: 100%;
+  background: var(--accent);
+}
+
+.ds .field-mode {
+  display: inline-flex;
+  gap: 4px;
+  border-radius: 9px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.ds .field-mode button {
+  border: 0;
+  border-radius: 6px;
+}
+.ds .field-mode button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--green);
+  font-weight: 600;
+}
+.ds .calc-recap {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 16px 0;
+}
+.ds .calc-recap summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.ds .calc-recap code {
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.ds .type-review,
+.ds .type-legacy {
+  --attention: light-dark(#894305, #ffd394);
+  margin: 16px 0;
+  padding: 16px 18px;
+  background: color-mix(in srgb, #f4aa25 8%, var(--panel));
+  border: 1px solid color-mix(in srgb, #f4aa25 45%, var(--edge));
+  border-radius: 8px;
+}
+.ds .type-review h3 {
+  color: var(--attention);
+}
+.ds .type-review p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 6px 0 10px;
+}
+.ds .type-row {
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(180px, 35%) minmax(0, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--edge);
+  padding: 9px 0;
+  font-size: 13px;
+}
+.ds .type-delta,
+.ds .type-review label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.ds .type-delta span {
+  color: var(--muted);
+}
+.ds .type-delta b {
+  font-weight: 600;
+}
+.ds .type-review label {
+  margin: 8px 0 0;
+  cursor: pointer;
+  font-weight: 550;
+}
+.ds .type-review input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--green);
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 740px) {
+  .ds .type-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .ds .type-review {
+    padding: 12px;
+  }
+}
+
+.ds .append-proof {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #186652;
+  background: #edf8f3;
+  border-left: 3px solid #258068;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.ds .correction-proof {
+  margin: 16px 0;
+  background: var(--tint);
+  padding: 16px 18px;
+  border-left: 3px solid var(--green);
+  line-height: 1.7;
+}
+.ds .batch-proof.removal {
+  background: #fff8ec;
+  border-left: 3px solid #be610b;
+}
+.ds .batch-proof.removal b {
+  color: #874108;
+}
+.ds .correction-proof div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.ds .correction-proof small {
+  display: block;
+  padding: 4px 0 10px;
+}
+.ds .correction-proof label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+  cursor: pointer;
+}
+.ds .correction-proof input[type="checkbox"] {
+  margin: 0;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+}

@@ -1,0 +1,4 @@
+{
+  "0:1001": {"regions":["华东","华北"],"metrics":["net","paid","refund"]},
+  "0:1002": {"regions":["华东"],"metrics":["net"]}
+}

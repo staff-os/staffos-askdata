@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.jar binary
+*.zip binary
+docs/验证记录/** -text
+quality/p0-heldout-v1.json -text
+quality/lab_*.sql -text

@@ -1,0 +1,159 @@
+{
+  "cleanup": true,
+  "host": "192.0.2.60",
+  "services": {
+    "app": "test"
+  },
+  "release": "source-aaaaaaaa",
+  "previous": "source-bbbbbbbb",
+  "archive": "7777777777777777777777777777777777777777777777777777777777777777",
+  "backupJar": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rollback": {
+    "sequential": true,
+    "labGatewayRestarted": false,
+    "apiAddressChanged": false,
+    "webAddressChanged": false
+  },
+  "restore": {
+    "sequential": true,
+    "labGatewayRestarted": false,
+    "apiAddressChanged": false,
+    "webAddressChanged": false
+  },
+  "steps": [
+    {
+      "name": "current",
+      "jar": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "assets": {
+        "console/dist/assets/index-aaaaaaaa.js": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "cache": "no-store",
+      "nginx": "2b4aec77a7e13bd5b4c10b14501823f3be27f7a5e01a9aba0943dcc0e62ef902",
+      "script": "index-aaaaaaaa.js",
+      "release": "source-aaaaaaaa",
+      "data": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "approval": "1",
+      "previews": {
+        "postgres": 8,
+        "mysql": 8
+      },
+      "credentialEcho": false,
+      "headquarters": 80000000,
+      "east": 35000000,
+      "denied": 403,
+      "deniedAudit": [
+        2
+      ]
+    },
+    {
+      "name": "previous",
+      "jar": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "assets": {
+        "console/dist/assets/index-bbbbbbbb.js": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "cache": "no-store",
+      "nginx": "2b4aec77a7e13bd5b4c10b14501823f3be27f7a5e01a9aba0943dcc0e62ef902",
+      "script": "index-bbbbbbbb.js",
+      "release": "source-bbbbbbbb",
+      "data": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "approval": "1",
+      "previews": {
+        "postgres": 8,
+        "mysql": 8
+      },
+      "credentialEcho": false,
+      "headquarters": 80000000,
+      "east": 35000000,
+      "denied": 403,
+      "deniedAudit": [
+        3,
+        2
+      ]
+    },
+    {
+      "name": "restored",
+      "jar": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "assets": {
+        "console/dist/assets/index-aaaaaaaa.js": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "cache": "no-store",
+      "nginx": "2b4aec77a7e13bd5b4c10b14501823f3be27f7a5e01a9aba0943dcc0e62ef902",
+      "script": "index-aaaaaaaa.js",
+      "release": "source-aaaaaaaa",
+      "data": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "approval": "1",
+      "previews": {
+        "postgres": 8,
+        "mysql": 8
+      },
+      "credentialEcho": false,
+      "headquarters": 80000000,
+      "east": 35000000,
+      "denied": 403,
+      "deniedAudit": [
+        4,
+        3,
+        2
+      ]
+    }
+  ],
+  "csv": {
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "total": {
+      "previous": 100000000,
+      "current": 80000000
+    },
+    "rejected": {
+      "wrongCent": {
+        "http": 422,
+        "reason": "控制数不符"
+      },
+      "foreign": {
+        "http": 422,
+        "reason": "其他租户"
+      },
+      "duplicate": {
+        "http": 422,
+        "reason": "重复"
+      },
+      "period": {
+        "http": 422,
+        "reason": "日期超出"
+      }
+    }
+  },
+  "rotation": {
+    "postgres": {
+      "versions": [
+        1,
+        2
+      ],
+      "allowed": [
+        "sales_view"
+      ],
+      "failedSave": 502,
+      "oldBlocked": 502,
+      "missingColumn": 422,
+      "failure": "缺少必需列",
+      "rows": 8,
+      "published": 1,
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "mysql": {
+      "versions": [
+        1,
+        2
+      ],
+      "allowed": [
+        "sales_view"
+      ],
+      "failedSave": 502,
+      "oldBlocked": 502,
+      "missingColumn": 422,
+      "failure": "缺少必需列",
+      "rows": 8,
+      "published": 1,
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  }
+}

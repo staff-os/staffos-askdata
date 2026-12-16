@@ -1,0 +1,69 @@
+services:
+  askdata-meta:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: askdata
+      POSTGRES_PASSWORD: ${META_PASSWORD:?}
+    volumes: [meta:/var/lib/postgresql/data, ./meta.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres","-d","askdata"]
+      interval: 5s
+      retries: 20
+  sales-pg:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sales
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?}
+    volumes: [pg:/var/lib/postgresql/data, ./pg.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+    networks: [internal]
+  sales-my:
+    image: mysql:8.4.5
+    environment:
+      MYSQL_DATABASE: sales
+      MYSQL_ROOT_PASSWORD: ${MY_PASSWORD:?}
+    volumes: [my:/var/lib/mysql, ./my.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+    networks: [internal]
+  askdata-api:
+    image: askdata-api:${VERSION:-0.5.0}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    user: "65534:65534"
+    restart: unless-stopped
+    read_only: true
+    depends_on:
+      askdata-meta:
+        condition: service_healthy
+    volumes: [./config:/config:ro]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://askdata-meta:5432/askdata
+      SPRING_DATASOURCE_USERNAME: ask
+      SPRING_DATASOURCE_PASSWORD: ${ASK_PASSWORD:?}
+      ASK_ORIGIN: ${ASK_ORIGIN:-http://127.0.0.1:20000}
+      ASK_STEWARD: ${ASK_STEWARD:-0:2001}
+      ASK_GATEWAY: http://platform-gateway:20000
+      ASK_CONNECTIONS: /config/sources.json
+      ASK_MODE: staffos
+      ASK_MODEL_URL: ${ASK_MODEL_URL:-}
+      ASK_MODEL: ${ASK_MODEL:-}
+      ASK_MODEL_KEY: ${ASK_MODEL_KEY:-}
+    tmpfs: ["/tmp:mode=1777,size=80m"]
+    networks: [internal, platform]
+  askdata-web:
+    image: nginx:latest
+    volumes:
+      - ../console/dist:/usr/share/nginx/html:ro
+      - ./askdata.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [platform]
+    restart: unless-stopped
+networks:
+  internal:
+    internal: true
+  platform:
+    external: true
+    name: platform_net
+volumes:
+  meta:
+  pg:
+  my:

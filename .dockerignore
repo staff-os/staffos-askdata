@@ -1,0 +1,7 @@
+*
+!app.py
+!manifest.yaml
+!requirements.txt
+!Dockerfile
+!target/staffos-askdata.jar
+!deploy/Dockerfile

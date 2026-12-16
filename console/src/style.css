@@ -1,0 +1,276 @@
+:root {
+  font:
+    14px/1.55 "Microsoft YaHei UI",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  --ink: #192f40;
+  --bg: #f4f7f9;
+  --muted: #52667a;
+  --panel: #fff;
+  --edge: #d9e2e8;
+  --green: #096555;
+  --tint: #e7f6f1;
+  --accent: #085c4c;
+}
+:root[data-theme="dark"] {
+  --ink: #e8f2f8;
+  --bg: #101c26;
+  --muted: #b7cbdb;
+  --panel: #192934;
+  --edge: #415567;
+  --green: #83d7bf;
+  --tint: #1d3e3d;
+  --accent: #126955;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.row,
+.title,
+.ask,
+strong,
+.inline {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.title {
+  justify-content: space-between;
+}
+h1 {
+  font-size: 25px;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 15px;
+}
+p,
+small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin: 4px 0 12px;
+}
+small {
+  font-size: 13px;
+  margin: 0;
+}
+section {
+  margin: 16px 0;
+  background: var(--panel);
+  padding: 24px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: auto;
+  box-shadow: 0 3px 8px #11263803;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(215px, 28%) minmax(0, 1fr);
+  gap: 18px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+label {
+  display: block;
+  margin-bottom: 15px;
+  font-weight: 500;
+}
+.inline {
+  margin: 0;
+  gap: 6px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  padding: 8px 13px;
+  background: var(--panel);
+  min-width: 0;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 500;
+}
+button:hover,
+.active,
+button[aria-current="page"] {
+  color: var(--green);
+  background: var(--tint);
+}
+button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.primary,
+.primary:hover {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.primary:hover {
+  filter: brightness(1.15);
+}
+.link {
+  font-weight: 600;
+  padding: 4px;
+  border: none;
+  color: var(--green);
+}
+input:not([type="checkbox"]),
+select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+}
+.row input:not([type="checkbox"]) {
+  width: 220px;
+  margin: 0;
+}
+.row {
+  margin: 12px 0;
+  gap: 10px;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid #568bd4;
+  outline-offset: 2px;
+}
+.steps {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 18px;
+  color: var(--muted);
+}
+.steps span {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.source {
+  padding: 12px 10px;
+  border-top: 1px solid var(--edge);
+  border-radius: 6px;
+}
+.source button {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--edge);
+  white-space: nowrap;
+}
+th {
+  color: var(--muted);
+  background: var(--bg);
+}
+tr:last-child td {
+  border-bottom: none;
+}
+.ask input:not([type="checkbox"]) {
+  flex: 1;
+  margin: 0;
+  border: 0;
+  font-size: 17px;
+}
+.ask {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 10px;
+}
+.metric {
+  text-align: left;
+  padding: 18px;
+  font-size: 17px;
+}
+.metric small {
+  display: block;
+  margin-top: 6px;
+}
+.number {
+  font-size: 32px;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.chart {
+  height: 260px;
+}
+[role="alert"],
+.success,
+.progress {
+  padding: 12px 16px;
+  margin: 0 0 14px;
+  border-radius: 10px;
+  color: var(--green);
+  background: var(--tint);
+}
+[role="alert"] {
+  color: #9c2914;
+  background: #fff1ef;
+}
+.progress {
+  position: fixed;
+  z-index: 3;
+  bottom: 16px;
+  right: 16px;
+}
+@media (max-width: 860px) {
+  .split,
+  .grid {
+    display: block;
+  }
+  .metric {
+    width: 100%;
+    margin: 4px 0;
+  }
+  section {
+    padding: 16px;
+  }
+  .steps span {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .steps {
+    gap: 3px;
+  }
+  .ask {
+    flex-wrap: nowrap;
+  }
+  .ask input:not([type="checkbox"]) {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .number {
+    font-size: 25px;
+  }
+}

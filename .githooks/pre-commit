@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+python quality/check.py contract
+npm --prefix console run lint
+mvn -q formatter:validate checkstyle:check

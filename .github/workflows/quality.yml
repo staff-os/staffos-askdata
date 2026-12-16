@@ -1,0 +1,57 @@
+name: Askdata Quality
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r quality/requirements.txt -r requirements.txt
+      - run: npm ci --prefix console
+      - run: npx playwright install --with-deps chromium
+        working-directory: console
+      - run: python quality/check.py
+      - run: docker build -f deploy/Dockerfile -t askdata-api:ci .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            target/checks.json
+            target/isolated-tenants.json
+            target/vitest.xml
+            target/regression.xml
+            target/site/jacoco/
+            target/checkstyle-result.xml
+            target/surefire-reports/
+            console/playwright-report/
+            console/test-results/
+  gate:
+    if: always()
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all mandatory checks
+        run: test "${{ needs.verify.result }}" = "success"

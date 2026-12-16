@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能问数</title>
+<style>
+*{box-sizing:border-box} :root{--bg:#f5f7fa;--fg:#182b38;--muted:#576b79;--line:#dfe6ec;--card:white;--accent:#086956;--soft:#e6f3ef;--warn:#a74722;--prior:#a0b1c1}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141b22;--fg:#e8f1fb;--muted:#b2c1d1;--line:#394653;--card:#202b35;--accent:#64d8b6;--soft:#193e3a;--warn:#fbab7e}
+:root[data-theme=blue-nssa]{--accent:#1a57bd;--soft:#e9f1ff}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header,.row,form,.brand{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{padding:16px 5%;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:19px}svg{color:var(--accent)}main{max-width:1020px;padding:28px 22px;margin:auto}
+button,input{font:inherit;color:inherit}button{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
+h1{font-size:29px;letter-spacing:-.8px;margin:0 0 6px}h2{font-size:19px;margin:0}p{margin:6px 0}
+.muted,small{color:var(--muted);font-size:14px}form{margin:18px 0 12px;background:var(--card);border:1px solid var(--accent);box-shadow:0 4px 16px #193a3c09;padding:10px;border-radius:14px}
+input{flex:1;min-width:0;border:0;background:none;outline:0;padding:6px 10px;font-size:17px}form:focus-within{outline:3px solid var(--soft)}
+form button{background:var(--accent);color:var(--card);border:0;padding:11px 24px;font-weight:600}form button:hover{color:var(--card);filter:brightness(1.13)}
+#examples,#trail{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:24px;margin-top:20px}
+#notice{color:var(--warn);margin-top:14px}.pill{color:var(--accent);background:var(--soft);border-radius:6px;padding:4px 9px;font-size:13px}
+#trail{margin-top:16px;overflow-wrap:anywhere}#trail button:last-child{background:var(--soft);color:var(--accent)}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;gap:12px}#stats div{padding:0 16px;border-left:2px solid var(--line)}
+strong{font-size:29px;display:block;font-weight:650;letter-spacing:-.5px}.neg{color:var(--warn)}.pos{color:var(--accent)}
+.bar{height:11px;border-radius:3px;background:var(--accent)}.before{background:var(--prior)}.chart{display:grid;grid-template-columns:70px 1fr 64px;align-items:center;gap:7px 12px;margin:17px 0}
+.chart b{grid-row:span 2}.chart span{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px}td,th{text-align:right;padding:10px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;font-weight:600}details{margin-top:16px}#intro>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:14px}
+#intro article{padding:14px;background:var(--bg);border-radius:9px}.key{font-size:13px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);margin:0 6px 0 14px}.dot.before{background:var(--prior)}.scroll{overflow:auto}
+@media(max-width:640px){main{padding:20px 12px}h1{font-size:23px}section{padding:15px}.row{flex-wrap:wrap}#intro>div{grid-template-columns:1fr;gap:8px}#stats div{padding:0 5px}#stats{gap:5px}strong{font-size:21px}form button{padding:8px 13px}input{font-size:15px}header{padding:12px}#mode{font-size:12px}td,th{white-space:nowrap}}
+</style></head><body>
+<header><div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 3H22Q25 3 25 6V18Q25 21 22 21H13L7 25V21H6Q3 21 3 18V6Q3 3 6 3Z"/><path d="M9 15v-3m5 3V8m5 7v-5"/></svg>智能问数</div><span id="mode" class="pill">正在加载</span></header>
+<main><div class="row"><h1>你想了解哪个销售指标？</h1><button id="reset">＋ 新问题</button></div>
+<p id="sub" class="muted">比较最近已入库的两个完整自然周，周一至周日。</p>
+<form><input id="text" aria-label="输入问题" maxlength="180" autocomplete="off" placeholder="例如，上周净销售额按区域拆分" required><button id="submit" disabled>查询 ↗</button></form>
+<div id="examples"></div><div id="trail"></div><div id="notice" role="status"></div>
+<section id="answer" hidden aria-live="polite"></section>
+<section id="intro" hidden><h2>可查询的指标</h2><div id="dictionary"></div><p class="muted" id="scope"></p></section>
+</main><script>
+const $=id=>document.getElementById(id), bridge='staffos-platform-portal-v1'
+function notify(type,payload){if(parent!==window)parent.postMessage({type,payload,channel:bridge},location.origin)}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.channel===bridge&&['PORTAL_INIT','THEME_CHANGE'].includes(e.data.type))document.documentElement.dataset.theme=e.data.payload?.theme})
+notify('ROUTE_SYNC',{path:'/',title:'智能问数'})
+let catalog,chain=[],busy=false,expiry
+function add(root,tag,text,cls){const el=document.createElement(tag);el.textContent=text??'';if(cls)el.className=cls;root.append(el);return el}
+function button(root,text,fn){const el=add(root,'button',text);el.onclick=fn;return el}
+function reset(){if(busy)return;clearTimeout(expiry);chain=[];$('trail').replaceChildren();$('text').value='';$('text').placeholder='例如，上周净销售额按区域拆分';$('notice').textContent='';$('answer').replaceChildren();$('answer').hidden=true;$('intro').hidden=!catalog;examples()}
+$('reset').onclick=reset
+function examples(){
+ const box=$('examples');box.replaceChildren();if(!catalog?.canQuery)return
+ const items=chain.length?['按区域拆分','按渠道拆分','只看线上','只看线下',...catalog.regions.map(x=>'只看'+x)]:Object.values(catalog.metrics).map((m,i)=>'上周'+m[0]+['按区域拆分','按渠道拆分','合计'][i%3])
+ items.forEach(t=>button(box,t,()=>ask(t)))
+}
+async function api(path,body){
+ const res=await fetch('/api/askdata/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-AskData':'1'},body:JSON.stringify(body)}:{})
+ const data=await res.json().catch(()=>({}))
+ if(res.status===401)notify('SESSION_EXPIRED',{reason:'session_expired'})
+ if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'暂不可用，请检查登录及问数权限。')
+ return data
+}
+function fmt(n){return n==null?'—':(n/1e6).toLocaleString('zh-CN',{maximumFractionDigits:6})}
+function pct(n){return n==null?'—':(n>0?'+':'')+n+'%'}
+function draw(d){
+ const a=$('answer');$('intro').hidden=true;a.hidden=false;a.replaceChildren()
+ const top=add(a,'div','','row');add(top,'h2',d.definition[0]+' · '+[d.plan.region||d.regions.join('、'),d.plan.channel||'全部渠道'].join(' / '));add(top,'span','单位 · 万元','pill')
+ add(a,'p','本期自 '+d.middle+' 起 7 天，对比 '+d.start+' 起 7 天','muted')
+ const t=d.total,stats=add(a,'div');stats.id='stats'
+ for(const [label,n] of [['本期',fmt(t.current)],['前期',fmt(t.previous)],['环比',pct(t.growth)]]){const v=add(stats,'div');add(v,'small',label);add(v,'strong',n,label==='环比'?(t.growth<0?'neg':'pos'):'')}
+ if(!d.rows.length)add(a,'p','两期均无符合条件的流水。')
+ else{
+ const line=add(a,'div','','row');add(line,'b',({total:'两周对比',region:'区域对比',channel:'渠道对比'})[d.plan.group]);const key=add(line,'span','','key');add(key,'i','','dot');add(key,'span','本期');add(key,'i','','dot before');add(key,'span','前期')
+ const nums=d.rows.flatMap(r=>[r.current,r.previous]).filter(n=>n!=null), max=Math.max(1,...nums)
+ if(Math.min(...nums)>=0)for(const r of d.rows){const g=add(a,'div','','chart');add(g,'b',r.label);for(const [n,cls] of [[r.current,'bar'],[r.previous,'bar before']]){const track=add(g,'div');add(track,'div','',cls).style.width=(n||0)*100/max+'%';add(g,'span',fmt(n))}}
+ const table=add(add(a,'div','','scroll'),'table'),h=add(table,'tr');for(const title of ['分组','本期','前期','差额','环比'])add(h,'th',title)
+ for(const r of d.rows){const tr=add(table,'tr');for(const col of [r.label,fmt(r.current),fmt(r.previous),fmt(r.delta),pct(r.growth)])add(tr,'td',col)}
+ }
+ const proof=add(a,'details');add(proof,'summary','计算依据与数据范围')
+ add(proof,'p',d.version+' · '+d.definition[1]+'。只计成功流水，退款按入账日扣除。','muted')
+ add(proof,'p','数据批次 '+d.batch+' · '+d.start+' 至 '+d.end+'（不含结束日）。无流水、无可比基数均显示 —。','muted')
+ add(proof,'p','实际分组 '+({region:'区域',channel:'渠道',total:'合计'})[d.plan.group]+' · 查询编号 '+d.id,'muted')
+}
+async function ask(text,parentId=chain.at(-1)?.id,trim=chain.length){
+ if(busy||!catalog?.canQuery||!text.trim())return
+ busy=true;$('submit').disabled=true;$('notice').textContent='正在核对口径和数据范围…';$('answer').hidden=true
+ try{const d=await api('ask',{text,parent:parentId??null})
+ if(d.status==='clarify'){$('notice').textContent=d.message;$('text').value=text;$('text').focus();if(d.choices?.length){$('examples').replaceChildren();d.choices.forEach(t=>button($('examples'),t,()=>ask(t,parentId,trim)))}return}
+ chain=chain.slice(0,trim);chain.push({text,id:d.id});$('notice').textContent='';$('text').value='';$('text').placeholder='继续追问，或点上方“新问题”清空条件'
+ const trail=$('trail');trail.replaceChildren();chain.forEach((v,i)=>button(trail,v.text,()=>ask(v.text,i?chain[i-1].id:null,i)))
+ examples();draw(d);clearTimeout(expiry);expiry=setTimeout(()=>{reset();$('notice').textContent='本轮已过期，请重新提问。'},900000)
+ }catch(e){busy=false;reset();$('notice').textContent=e.message}
+ finally{busy=false;$('submit').disabled=false}
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();ask($('text').value)}
+api('catalog').then(d=>{catalog=d;$('mode').textContent=(d.demo?'演示数据':'StaffOS')+' · '+(d.model?'模型辅助':'规则问数')
+ for(const m of Object.values(d.metrics)){const card=add($('dictionary'),'article');add(card,'b',m[0]);add(card,'p',m[1],'muted')}
+ $('scope').textContent='授权区域 · '+d.regions.join('、')+'　 可按区域或渠道分组。'+(d.model?'非模板问法会提交给已配置的模型，请勿输入敏感信息。':'')
+ $('submit').disabled=!d.canQuery;reset()
+ if(!d.canQuery){$('text').disabled=true;$('sub').textContent='当前拥有指标目录查看权，查询需另行授权。'}
+}).catch(e=>{$('mode').textContent='暂不可用';$('notice').textContent=e.message})
+</script></body></html>

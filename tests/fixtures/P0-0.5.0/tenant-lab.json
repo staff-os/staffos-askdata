@@ -1,0 +1,274 @@
+{
+  "concurrent": [
+    {
+      "session": 0,
+      "round": 0,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 0,
+      "round": 1,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 0,
+      "round": 2,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 0,
+      "round": 3,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 0,
+      "round": 4,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 1,
+      "round": 0,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 1,
+      "round": 1,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 1,
+      "round": 2,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 1,
+      "round": 3,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 1,
+      "round": 4,
+      "http": 200,
+      "ms": 1,
+      "cents": 111000000
+    },
+    {
+      "session": 2,
+      "round": 0,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 2,
+      "round": 1,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 2,
+      "round": 2,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 2,
+      "round": 3,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 2,
+      "round": 4,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 3,
+      "round": 0,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 3,
+      "round": 1,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 3,
+      "round": 2,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 3,
+      "round": 3,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    },
+    {
+      "session": 3,
+      "round": 4,
+      "http": 200,
+      "ms": 1,
+      "cents": 222000000
+    }
+  ],
+  "reload": {
+    "before": [
+      111000000,
+      222000000
+    ],
+    "afterRevoke": 403,
+    "displayedAfterRevoke": false
+  },
+  "sourceChecks": {
+    "sql": {
+      "华东/previous": {
+        "count": 1,
+        "paid": 2000000,
+        "refund": 0,
+        "net": 2000000,
+        "ratio": 0.0
+      },
+      "华东/current": {
+        "count": 2,
+        "paid": 0,
+        "refund": 3000000,
+        "net": -3000000,
+        "ratio": null
+      },
+      "西南/current": {
+        "count": 0,
+        "paid": null,
+        "refund": null,
+        "net": null,
+        "ratio": null
+      },
+      "华北/current": {
+        "count": 1,
+        "paid": 9000000,
+        "refund": 0,
+        "net": 9000000,
+        "ratio": 0.0
+      },
+      "合计/previous": {
+        "count": 2,
+        "paid": 3000000,
+        "refund": 0,
+        "net": 3000000,
+        "ratio": 0.0
+      },
+      "华北/previous": {
+        "count": 1,
+        "paid": 1000000,
+        "refund": 0,
+        "net": 1000000,
+        "ratio": 0.0
+      },
+      "合计/current": {
+        "count": 3,
+        "paid": 9000000,
+        "refund": 3000000,
+        "net": 6000000,
+        "ratio": 33.33
+      },
+      "西南/previous": {
+        "count": 0,
+        "paid": null,
+        "refund": null,
+        "net": null,
+        "ratio": null
+      }
+    },
+    "app": {
+      "华东/previous": {
+        "paid": 2000000,
+        "refund": 0,
+        "net": 2000000,
+        "ratio": 0.0
+      },
+      "华东/current": {
+        "paid": 0,
+        "refund": 3000000,
+        "net": -3000000,
+        "ratio": null
+      },
+      "华北/previous": {
+        "paid": 1000000,
+        "refund": 0,
+        "net": 1000000,
+        "ratio": 0.0
+      },
+      "华北/current": {
+        "paid": 9000000,
+        "refund": 0,
+        "net": 9000000,
+        "ratio": 0.0
+      },
+      "合计/previous": {
+        "paid": 3000000,
+        "refund": 0,
+        "net": 3000000,
+        "ratio": 0.0
+      },
+      "合计/current": {
+        "paid": 9000000,
+        "refund": 3000000,
+        "net": 6000000,
+        "ratio": 33.33
+      },
+      "西南/previous": {
+        "paid": null,
+        "refund": null,
+        "net": null,
+        "ratio": null
+      },
+      "西南/current": {
+        "paid": null,
+        "refund": null,
+        "net": null,
+        "ratio": null
+      }
+    },
+    "paused": 422,
+    "publishPaused": 409,
+    "publishStale": 409,
+    "maskedCells": 40,
+    "foreignSource": 403,
+    "renamedColumn": 422,
+    "offline": 502,
+    "preserved": 6000000,
+    "restored": 111000000,
+    "reconnected": true,
+    "ledgerSha": "a4d5e0a1f3218e88892407eabf48b9b44ee839f080e37cccf4585667aa9951b0",
+    "sqlSha": "3816585b1f0f87454106423d1a571ee13b7a78903b382f87591efd5ac74be575"
+  }
+}
