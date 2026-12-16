@@ -14,6 +14,7 @@ import { busy } from "./api";
 import { rangeOf, rangeText } from "./metricFilter";
 import { operations } from "./datasets";
 import CrossResult from "./CrossResult.vue";
+import { momentText } from "./indicators";
 import DialogueChart from "./DialogueChart.vue";
 const props = defineProps<{
   widget: Result;
@@ -107,7 +108,7 @@ function select(v: string) {
       v-for="(p, i) in a.calculation?.report.total.moments"
       :key="i"
     >
-      {{ p.name }} · {{ p.field }} {{ p.time || "无可用时间" }}
+      {{ p.name }} · {{ p.field }} {{ momentText(p) }}
     </div>
     <div
       v-if="widget.drill"

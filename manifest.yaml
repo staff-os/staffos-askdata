@@ -39,7 +39,7 @@ menus:
       - {code: "askdata:audit:read", name: 检索访问审计, type: API, method: GET, url: /audit}
       - {code: "askdata:definition:read", name: 业务语义与指标目录, type: API, method: GET, url: /definitions}
       - {code: "askdata:definition:edit", name: 编辑术语、指标及个人草稿, type: API, method: POST, url: /definitions}
-      - {code: "askdata:definition:preview", name: 试算口径、词典同题对比、多值条件与取数时点, type: API, method: POST, url: /definitions/preview}
+      - {code: "askdata:definition:preview", name: 试算口径、词典同题对比、多值条件、取数时点与逐期合计平均, type: API, method: POST, url: /definitions/preview}
       - {code: "askdata:definition:field", name: 管理字段绑定, type: API, method: POST, url: /definitions/field}
       - {code: "askdata:definition:restore", name: 恢复历史口径, type: API, method: POST, url: /definitions/restore}
       - {code: "askdata:definition:approve", name: 审核语义与指标, type: API, method: POST, url: /definitions/review}

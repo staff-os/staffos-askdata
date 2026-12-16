@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 if (!process.env.ASK_E2E_PORTAL) {
-  test("数据集指标 · 首末时点、维度去重计数、字段汇总、试算与修改失效、草稿和待审保护", async ({
+  test("数据集指标 · 逐期合计平均、首末时点、维度去重计数、字段汇总、试算与修改失效、草稿和待审保护", async ({
     page,
   }) => {
     page.setDefaultTimeout(14000);
@@ -80,6 +80,18 @@ if (!process.env.ASK_E2E_PORTAL) {
     await expect(root.locator(".parts .value b")).toHaveText("5.00");
     await expect(root.locator(".moments")).toContainText("2026-12-02");
     await expect(root.locator(".parts tbody")).toContainText("取数时点无记录");
+    await field("统计方法").selectOption("avgAt");
+    await expect(root.locator(".parts")).toHaveCount(0);
+    await click("试算指标");
+    await expect(root.locator(".parts .value b")).toHaveText("4.00");
+    await expect(root.locator(".mean b")).toHaveText(["8", "2", "0"]);
+    await root.locator(".moments summary").click();
+    await expect(
+      root.locator(".period-list tbody tr td:last-child"),
+    ).toHaveText(["3", "5"]);
+    await expect(root.locator(".parts tbody tr").last()).toContainText(
+      "按 1 期平均",
+    );
     await field("统计方法").selectOption("firstAt");
     await expect(root.locator(".parts")).toHaveCount(0);
     await field("试算分组").selectOption("盘点日");

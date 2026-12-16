@@ -3734,6 +3734,82 @@ class AskdataTest {
 		return api("/datasets/publish", Map.of("dataset", data, "rollback", false)).path("id").asString();
 	}
 
+	private IndicatorMath.Rule dailyRule(List<String> axes) {
+		return new IndicatorMath.Rule("daily", "日均库存", "仓储", "各有效日的合计平均", "库存组", "avgAt", "库存量", "", null, axes, "件", 2, null, null, List.of(), "盘点日");
+	}
+
+	@Test
+	void periodAverageFlow() throws Exception {
+		String id = balanceSource("0,2026-12-01,上海,12\n0,2026-12-01,杭州,5\n0,2026-12-02,上海,14\n0,2026-12-02,上海,6\n0,,杭州,100", "137", "day");
+		var axes = List.of("仓库", "盘点日");
+		var avg = approveMeasure(id, dailyRule(axes), "", "");
+		var ask = api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "日均库存", "metric", "仓库", "", "", "", avg)));
+		assertEquals("18.50", ask.path("total").asString());
+		assertEquals("16.00", ask.at("/groups/0/value").asString());
+		assertEquals("5.00", ask.at("/groups/1/value").asString());
+		assertEquals("按 1 期平均", ask.at("/calculation/report/groups/1/note").asString());
+		var point = ask.at("/calculation/report/total/moments/0");
+		assertEquals(1, point.path("undated").asInt());
+		assertEquals("37", point.at("/periods/sum").asString());
+		assertEquals(2, point.at("/periods/used").asInt());
+		assertEquals("20", point.at("/periods/samples/1/sum").asString());
+		var west = approveMeasure(id,
+			new IndicatorMath.Rule("west", "西区日均", "仓储", "杭州日均", "库存组", "filter", avg, "", new Definitions.Condition("仓库", "杭州"), axes, "件", 2), "", "");
+		var diff = approveMeasure(id, new IndicatorMath.Rule("gap", "库存差额", "仓储", "对比杭州", "库存组", "subtract", avg, west, null, axes, "件", 2), "", "");
+		var answer = api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "库存差额", "metric", "", "", "", "", diff)));
+		assertEquals("13.50", answer.path("total").asString());
+		assertEquals(1, answer.at("/calculation/report/total/moments/1/periods/used").asInt());
+	}
+
+	@Test
+	void periodAverageEmptyAndZero() throws Exception {
+		String id = balanceSource("0,2026-10-01,上海,15\n0,2026-10-02,上海,5\n0,2026-11-01,上海,\n0,2026-12-01,上海,\n0,2026-12-02,杭州,0\n0,,南京,5", "25", "month");
+		var avg = approveMeasure(id, dailyRule(List.of("仓库", "盘点日")), "", "");
+		var answer = api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "日均库存", "metric", "盘点日", "", "", "", avg)));
+		assertEquals("10.00", answer.path("total").asString());
+		var stats = answer.at("/calculation/report/total/moments/0/periods");
+		assertEquals(3, stats.path("observed").asInt());
+		assertEquals(2, stats.path("used").asInt());
+		assertTrue(stats.at("/samples/1/sum").isNull());
+		assertEquals("0", stats.at("/samples/2/sum").asString());
+		assertEquals("各期数值全部为空", answer.at("/calculation/report/groups/1/note").asString());
+		var empty = api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "日均库存", "metric", "", "仓库", "南京", "", avg)));
+		assertTrue(empty.path("total").isNull());
+		assertEquals("无有效时间", empty.at("/calculation/report/total/note").asString());
+	}
+
+	@Test
+	void periodAverageAccess() throws Exception {
+		String id = balanceSource("0,2026-12-01,上海,5", "5", "day");
+		for (var rule : List.of(balanceRule("avgAt", null, List.of()), balanceRule("avgAt", "仓库", List.of()))) {
+			api("/definitions/preview?scope=metrics&dataset=" + id, new DatasetIndicators.Form(1, "", "", "", rule, "", ""), 422);
+		}
+		var avg = approveMeasure(id, dailyRule(List.of("仓库")), "", "");
+		var answer = api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "日均库存", "metric", "", "", "", "", avg)));
+		assertTrue(answer.at("/calculation/report/total/moments/0/periods/samples").isEmpty());
+		grantScope(id, scopeRule("user-4", true, List.of(), List.of(), List.of("盘点日")), "");
+		uid = 4;
+		var choice = api("/catalog", null).at("/datasets/0");
+		assertFalse(choice.toString().contains("日均库存"));
+		api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "日均库存", "metric", "", "", "", "", avg, choice.path("scope").asString())), 422);
+	}
+
+	@Test
+	void periodAverageLimit() throws Exception {
+		var rows = new java.util.ArrayList<String>();
+		for (int i = 1; i <= 15; i++) {
+			rows.add(String.format(java.util.Locale.ROOT, "0,2026-12-%02d,上海,%d", i, i));
+		}
+		String id = balanceSource(String.join("\n", rows), "120", "day");
+		var avg = approveMeasure(id, dailyRule(List.of("仓库", "盘点日")), "", "");
+		var answer = api("/ask", Map.of("dataset", new Datasets.Selection(id, 1, "日均库存", "metric", "", "", "", "", avg)));
+		var stats = answer.at("/calculation/report/total/moments/0/periods");
+		assertEquals(15, stats.path("used").asInt());
+		assertEquals("8.00", answer.path("total").asString());
+		assertEquals(12, stats.path("samples").size());
+		assertEquals("2026-12-10", stats.at("/samples/6/time").asString());
+	}
+
 	private IndicatorMath.Rule balanceRule(String op, String date, List<String> axes) {
 		boolean opening = "firstAt".equals(op);
 		return new IndicatorMath.Rule(opening ? "opening" : "closing", opening ? "期初库存" : "期末库存", "仓储", "按盘点时间取值", "库存组", op, "库存量", "", null, axes, "件", 2,

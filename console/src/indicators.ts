@@ -4,6 +4,7 @@ export const ops = {
   sum: "合计",
   firstAt: "最早时点合计",
   lastAt: "最晚时点合计",
+  avgAt: "逐期合计平均",
   avg: "平均",
   min: "最小",
   max: "最大",
@@ -82,18 +83,28 @@ export type Plan = {
 };
 export type Directory = { id: string; items: Plan[] };
 export function atTime(op: Op) {
-  return op === "firstAt" || op === "lastAt";
+  return op === "firstAt" || op === "lastAt" || op === "avgAt";
 }
 export type Moment = {
   name: string;
   field: string;
-  op: "firstAt" | "lastAt";
+  op: "firstAt" | "lastAt" | "avgAt";
+  periods?: {
+    used: number;
+    observed: number;
+    sum: string | null;
+    samples: { time: string; valid: number; sum: string | null }[];
+  };
   time: string | null;
   eligible: number;
   undated: number;
   selected: number;
   valid: number;
 };
+export function momentText(p: Moment) {
+  if (!p.periods) return p.time || "无可用时间";
+  return p.periods.used ? "按 " + p.periods.used + " 期平均" : "无有效期次";
+}
 export type Line = {
   moments?: Moment[];
   tally?: { present: number; distinct: number };

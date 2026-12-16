@@ -785,6 +785,7 @@ async function decide(approve: boolean) {
                         'distinct',
                         'firstAt',
                         'lastAt',
+                        'avgAt',
                       ] as const"
                       :key="op"
                       :value="op"
@@ -828,7 +829,15 @@ async function decide(approve: boolean) {
                       </option>
                     </select></label
                   >
-                  <small class="time-help"
+                  <small class="time-help" v-if="form.op === 'avgAt'"
+                    >先按{{
+                      calendars.find((c) => c.label === form.timeField)
+                        ?.role === "month"
+                        ? "月"
+                        : "日"
+                    }}合计，再对各期等权求平均。零值参与，时间为空、整期无值或缺报均不计入分母。</small
+                  >
+                  <small v-else class="time-help"
                     >先筛选，再取{{
                       form.op === "firstAt" ? "最早" : "最晚"
                     }}有记录的{{
@@ -842,7 +851,7 @@ async function decide(approve: boolean) {
                 <small
                   style="grid-column: 1/-1"
                   v-else-if="!calendars.length || !measures.length"
-                  >时点合计需要数值度量和日期或月份维度，请在数据集里配置。</small
+                  >时点合计和逐期平均需要数值度量和日期或月份维度，请在数据集里配置。</small
                 >
                 <small
                   style="grid-column: 1/-1"

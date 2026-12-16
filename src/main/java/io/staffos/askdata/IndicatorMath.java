@@ -213,7 +213,7 @@ final class IndicatorMath {
         }
 
         boolean atTime(){
-            return "firstAt".equals(op)||"lastAt".equals(op);
+            return "firstAt".equals(op)||"lastAt".equals(op)||"avgAt".equals(op);
         }
 
 		Rule {

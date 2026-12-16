@@ -72,6 +72,9 @@ export function filterTrace(current: Turn["intent"], prior: Proof["prior"]) {
 }
 export function arithmetic(p: Proof, calculation?: Answer["calculation"]) {
   const row = calculation?.report.total;
+  const periods = row?.moments?.[0]?.periods;
+  if (p.operation === "avgAt" && periods?.used)
+    return periods.sum + " ÷ " + periods.used + " 期 → " + p.total;
   if (row?.note) return row.note;
   if (p.operation === "count") return "包含数值为空的行，共 " + p.rows + " 行";
   if (!p.rows) return "没有符合条件的记录";

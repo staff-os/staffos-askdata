@@ -173,6 +173,9 @@ async function submit() {
           }}</small
         >
       </div>
+      <p v-if="proof.operation === 'avgAt'">
+        先计算每期合计，再对有数值的各期求平均。零值参与，缺报和全空期均不计入分母。
+      </p>
       <p v-if="proof.operation === 'avg'">
         按全部命中行的有效值求平均，零参与计算，空值不计入分母。{{
           plan ? "" : "结果四舍五入至最多 6 位小数。"

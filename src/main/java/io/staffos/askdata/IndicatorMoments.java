@@ -34,6 +34,11 @@ final class IndicatorMoments {
 		int axis = dimensions.indexOf(base.timeField());
 		int column = measures.indexOf(base.left());
 		check(axis >= 0 && column >= 0, "时点指标所需的时间或度量不可用");
+		if ("avgAt".equals(base.op())) {
+			var periods = periods(plan, rows, axis, column);
+			points.put(plan, periods.point(rule, base));
+			return;
+		}
 		int eligible = 0;
 		int undated = 0;
 		int selected = 0;
@@ -61,7 +66,18 @@ final class IndicatorMoments {
 				valid += row.values().get(column).count();
 			}
 		}
-		points.put(plan, new Point(rule.name(), base.timeField(), base.op(), cutoff, eligible, undated, selected, valid));
+		points.put(plan, new Point(rule.name(), base.timeField(), base.op(), cutoff, eligible, undated, selected, valid, null));
+	}
+
+	private IndicatorPeriods periods(Plan plan, List<Group> rows, int axis, int column) {
+		var scope = plan.rule().scope();
+		var result = new IndicatorPeriods();
+		for (var row : rows) {
+			if (scope == null || scope.matches(dimensions, row)) {
+				result.include(row, axis, column);
+			}
+		}
+		return result;
 	}
 
 	List<Point> evidence() {
@@ -80,6 +96,9 @@ final class IndicatorMoments {
 		var scope = plan.rule().scope();
 		int axis = dimensions.indexOf(point.field());
 		int column = measures.indexOf(base.left());
+		if (point.periods() != null) {
+			return periods(plan, rows, axis, column).average();
+		}
 		var result = DatasetModel.EMPTY;
 		int count = 0;
 		for (var row : rows) {
@@ -102,6 +121,7 @@ final class IndicatorMoments {
 		return new Value(result.count() == 0 ? null : result.sum(), count, null, null, note, result, null);
 	}
 
-	record Point(String name, String field, String op, String time, int eligible, int undated, int selected, int valid) {
+	record Point(String name, String field, String op, String time, int eligible, int undated, int selected, int valid,
+		@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) IndicatorPeriods.Summary periods) {
 	}
 }
