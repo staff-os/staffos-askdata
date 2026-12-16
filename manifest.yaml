@@ -34,7 +34,7 @@ menus:
       - {code: "askdata:source:validate", name: 数据集预览、映射、对账与历史核对, type: API, method: POST, url: /datasets/validate}
       - {code: "askdata:source:publish", name: 发布、撤回、回退与历史恢复, type: API, method: POST, url: /datasets/publish}
       - {code: "askdata:source:history", name: 同步记录, type: API, method: GET, url: /sync-runs}
-      - {code: "askdata:access:manage", name: 管理数据授权与批量改期停用, type: API, method: POST, url: /policies}
+      - {code: "askdata:access:manage", name: 管理数据授权、双人权限对照与批量改期停用, type: API, method: POST, url: /policies}
       - {code: "askdata:access:read", name: 查看授权与版本, type: API, method: GET, url: /policies}
       - {code: "askdata:audit:read", name: 检索访问审计, type: API, method: GET, url: /audit}
       - {code: "askdata:definition:read", name: 业务语义与指标目录, type: API, method: GET, url: /definitions}

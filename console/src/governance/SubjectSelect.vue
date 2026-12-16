@@ -91,6 +91,7 @@ watch(
       message.value = "";
     }
   },
+  { immediate: true },
 );
 onMounted(() => {
   if (props.locked) void search(1, true);
@@ -208,7 +209,7 @@ function select(s: Subject) {
             >
             <small v-if="memberOf && s.primary !== memberOf">主组织不符</small>
             <small v-else-if="existing.includes(s.key)">{{
-              memberOf ? "已选择" : "已有授权"
+              memberOf || inspect ? "已选择" : "已有授权"
             }}</small>
             <Check v-else-if="key === s.key" :size="16" />
             <ChevronRight v-else :size="16" />

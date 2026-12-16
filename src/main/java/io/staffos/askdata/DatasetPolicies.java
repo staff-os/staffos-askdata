@@ -131,6 +131,38 @@ class DatasetPolicies {
 		check(valid(selection.codes(), allowed) && (!selection.all() || selection.codes().isEmpty()), "指标未审批、重复或范围冲突，请刷新");
 	}
 
+	Object comparePeople(String dataset, DatasetInspection.Pair input, HttpServletRequest req) {
+		var a = access.actor(req, "access:manage");
+		var h = owned(a, dataset, false);
+		permit(new StaffDirectory(access, req).allowed(true));
+		check(input.left() != null && input.right() != null && !input.left().equals(input.right()), "请选择两名不同人员");
+		var state = DatasetScope.state(store, a.tenant(), h);
+		conflict(input.version() == h.version() && state.revision().equals(input.base()), "授权或数据集已变化，请刷新");
+		var directory = new PolicySubjects(access, a, req);
+		var people = new ArrayList<PolicySubjects.Subject>();
+		for (var key : List.of(input.left(), input.right())) {
+			check(key.matches("user-(0|[1-9][0-9]{0,18})") && !key.equals("user-" + a.uid()), "请选择其他在职人员");
+			var subject = directory.require(key);
+			check(subject.verified(), "人员未核实，请重新选择");
+			people.add(subject);
+		}
+		var data = snapshot(a.tenant(), h);
+		var left = new DatasetInspection(this, a, h, data, state, people.get(0));
+		var right = new DatasetInspection(this, a, h, data, state, people.get(1));
+		var vocabularyId = vocabulary.current(a, h).id();
+		var catalogId = DatasetIndicators.catalog(store, a, h).id();
+		var checkedAt = Instant.now();
+		var result = left.comparePerson(right);
+		access.confirm(req, a);
+		left.confirm(req);
+		right.confirm(req);
+		var current = owned(a, dataset, false);
+		conflict(current.version() == h.version() && DatasetScope.state(store, a.tenant(), current).revision().equals(input.base())
+			&& vocabularyId.equals(vocabulary.current(a, current).id()) && catalogId.equals(DatasetIndicators.catalog(store, a, current).id())
+			&& left.unchangedSince(checkedAt) && right.unchangedSince(checkedAt), "数据或授权已变化，请刷新后重新对照");
+		return Map.of("comparison", result, "checkedAt", checkedAt, "definitions", a.has("definition:read"));
+	}
+
 	Object inspect(String dataset, DatasetInspection.Input input, HttpServletRequest req) {
 		var a = access.actor(req, "access:manage");
 		var h = owned(a, dataset, false);

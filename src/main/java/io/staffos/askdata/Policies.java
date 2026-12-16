@@ -95,6 +95,9 @@ class Policies {
 		@RequestParam(defaultValue = "save") String action, @RequestParam(defaultValue = "") String counterpart, @RequestParam(defaultValue = "") String base,
 		@RequestParam(defaultValue = "") String stamp) {
 		if (dataset != null) {
+			if ("comparePeople".equals(action)) {
+				return datasets.comparePeople(dataset, body(input, DatasetInspection.Pair.class), r);
+			}
 			if ("subjects".equals(action)) {
 				return datasets.subjects(dataset, body(input, PolicySubjects.Search.class), r);
 			}

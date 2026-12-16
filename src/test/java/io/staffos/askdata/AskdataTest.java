@@ -1467,6 +1467,80 @@ class AskdataTest {
 		return preview.path("decision");
 	}
 
+	private void pairAccess(String key, int minimum) {
+		db.put(0, "policy", key, uid, new Policy(key, true, Access.REGIONS, Access.METRICS, true, minimum));
+	}
+
+	@Test
+	void pairEqualCountsAndDifferentRows() throws Exception {
+		String id = vocabularySource();
+		listUsers = true;
+		pairAccess("user-20", 0);
+		pairAccess("user-25", 0);
+		var none = List.<String> of();
+		grantScope(id, scopeRule("org-51", true, List.of("上海"), none, List.of("仓库")), "");
+		grantScope(id, new DatasetScope.Rule("user-25", true, null, List.of(new DatasetScope.Filter("档位", List.of("普通"))), List.of("库存金额"), List.of("仓库")), "");
+		String path = "/policies?dataset=" + id;
+		var before = api(path, null);
+		var base = before.at("/state/revision").asString();
+		var pair = api(path + "&action=comparePeople", new DatasetInspection.Pair("user-20", "user-25", 1, base)).path("comparison");
+		assertEquals("仅主组织", pair.at("/left/range/source").asString());
+		assertEquals("仅个人", pair.at("/right/range/source").asString());
+		assertEquals(2, pair.at("/left/range/rows").asInt());
+		assertEquals(2, pair.at("/right/range/rows").asInt());
+		assertEquals(1, pair.path("common").asInt());
+		assertEquals(1, pair.path("leftOnly").asInt());
+		assertEquals(1, pair.path("rightOnly").asInt());
+		assertEquals("库存金额", pair.at("/right/range/hidden/0").asString());
+		for (String word : List.of("samples", "上海", "普通", "未授权联系方式", "个人姓名")) {
+			assertFalse(pair.toString().contains(word));
+		}
+		assertEquals(before, api(path, null));
+	}
+
+	@Test
+	void pairWeightsAndMinimum() throws Exception {
+		String id = vocabularySource("0,30,上海,普通,12\n0,58,上海,普通,8\n0,19,杭州,普通,5");
+		listUsers = true;
+		pairAccess("user-20", 2);
+		pairAccess("user-27", 0);
+		grantScope(id, scopeRule("org-51", true, List.of(), List.of(), List.of()), "");
+		String path = "/policies?dataset=" + id;
+		var base = api(path, null).at("/state/revision").asString();
+		var input = new DatasetInspection.Pair("user-20", "user-27", 1, base);
+		var pair = api(path + "&action=comparePeople", input).path("comparison");
+		assertEquals(2, pair.path("common").asInt());
+		assertEquals(1, pair.path("rightOnly").asInt());
+		assertEquals(0, pair.path("leftOnly").asInt());
+		pairAccess("user-20", 0);
+		assertEquals(3, api(path + "&action=comparePeople", input).at("/comparison/common").asInt());
+		currentOrg = 50;
+		var blocked = api(path + "&action=comparePeople", input).path("comparison");
+		assertFalse(blocked.at("/left/range/enabled").asBoolean());
+		assertFalse(blocked.at("/right/range/enabled").asBoolean());
+		assertEquals(0, blocked.path("common").asInt());
+	}
+
+	@Test
+	void pairRequiresDirectoryAndRevision() throws Exception {
+		String id = vocabularySource();
+		String path = "/policies?dataset=" + id + "&action=comparePeople";
+		var input = new DatasetInspection.Pair("user-20", "user-25", 1, "");
+		api(path, input, 403);
+		listUsers = true;
+		for (String bad : List.of("user-20", "user-21", "user-22", "user-26", "org-51", "user-" + uid, "")) {
+			api(path, new DatasetInspection.Pair("user-20", bad, 1, ""), 422);
+		}
+		api(path, new DatasetInspection.Pair("user-20", "user-25", 2, ""), 409);
+		pairAccess("user-20", 0);
+		grantScope(id, scopeRule("user-20", true, List.of(), List.of(), List.of()), "");
+		api(path, input, 409);
+		var base = api("/policies?dataset=" + id, null).at("/state/revision").asString();
+		var result = api(path, new DatasetInspection.Pair("user-25", "user-20", 1, base)).path("comparison");
+		assertFalse(result.at("/left/range/enabled").asBoolean());
+		assertEquals(3, result.path("rightOnly").asInt());
+	}
+
 	@Test
 	void datasetInspectionUsesActualOrganizationAndHonorsDenials() throws Exception {
 		String id = vocabularySource();

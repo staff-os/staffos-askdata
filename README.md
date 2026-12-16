@@ -29,6 +29,6 @@ python quality/check.py
 
 - [数据连接](docs/数据连接中心设计.md)和[数据集建模](docs/通用数据集设计.md)
 - [业务语义](docs/业务语义中心设计.md)、[词典同题对比](docs/词典同题对比.md)和[指标管理](docs/指标管理中心设计.md)与[逐期合计平均](docs/逐期合计平均.md)
-- [数据权限](docs/数据权限中心设计.md)、[智能问数](docs/智能问数设计.md)和[BI 看板](docs/BI看板设计.md)
+- [数据权限](docs/数据权限中心设计.md)与[双人权限对照](docs/双人权限对照.md)、[智能问数](docs/智能问数设计.md)和[BI 看板](docs/BI看板设计.md)
 
 `docs/source-example` 为合成样例。`tests/fixtures` 仅用于校验器回归，不具备上线验收效力。根目录 Python 示例保留供早期原型回归，产品入口以 Java 服务和 console 为准。公开源码不包含特定环境的运行记录、现场部署脚本、服务器配置及验收签收材料。

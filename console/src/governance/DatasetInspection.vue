@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import {
   ArrowLeft,
+  UsersRound,
   RefreshCw,
   Pencil,
   ScanSearch,
@@ -19,8 +20,10 @@ import {
   verdict,
   type Directory,
   type Impact,
+  type Subject,
 } from "./scopes";
 import IndicatorRestrictions from "./IndicatorRestrictions.vue";
+import PairComparison from "./PairComparison.vue";
 import SubjectSelect from "./SubjectSelect.vue";
 
 const props = defineProps<{ dataset: Choice; work: Directory; url: string }>();
@@ -49,9 +52,32 @@ function inspect() {
   });
 }
 watch(subject, inspect);
+const pairing = ref(false);
+const selected = ref<Subject>();
+function startPair() {
+  selected.value = report.value?.target;
+  result.value = undefined;
+  pairing.value = true;
+}
+function single(person?: Subject) {
+  selected.value = person ?? selected.value;
+  pairing.value = false;
+  const key = selected.value?.key ?? "user-";
+  if (subject.value === key) inspect();
+  else subject.value = key;
+}
 </script>
 <template>
-  <div class="ds audit-scope">
+  <PairComparison
+    v-if="pairing"
+    class="ds"
+    :initial="selected"
+    :url="url"
+    :dataset="dataset"
+    :base="work.state.revision"
+    @single="single"
+  />
+  <div v-else class="ds audit-scope">
     <button class="link" :disabled="busy" @click="$emit('back')">
       <ArrowLeft :size="15" />返回授权列表
     </button>
@@ -63,9 +89,14 @@ watch(subject, inspect);
           {{ work.rows }} 行</small
         >
       </div>
-      <button v-if="subject !== 'user-'" :disabled="busy" @click="inspect">
-        <RefreshCw :size="16" />重新排查
-      </button>
+      <div class="inspector-actions">
+        <button :disabled="busy" @click="startPair">
+          <UsersRound :size="16" />双人对照
+        </button>
+        <button v-if="subject !== 'user-'" :disabled="busy" @click="inspect">
+          <RefreshCw :size="16" />重新排查
+        </button>
+      </div>
     </div>
     <div class="layout">
       <section>
@@ -79,7 +110,7 @@ watch(subject, inspect);
             inspect
             :existing="[]"
             :locked="false"
-            :confirmed="report?.target"
+            :confirmed="report?.target ?? selected"
           />
         </fieldset>
         <p>基于已发布快照核对数据范围。实际问数和读取定义还需对应平台角色。</p>
@@ -195,6 +226,11 @@ watch(subject, inspect);
   </div>
 </template>
 <style scoped>
+.inspector-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .layout {
   display: grid;
   grid-template-columns: minmax(270px, 31%) minmax(0, 1fr);

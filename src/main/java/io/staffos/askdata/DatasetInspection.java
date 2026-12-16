@@ -60,6 +60,33 @@ final class DatasetInspection {
 			evaluate(personal, team).result(), draft == null ? null : evaluate(draft, team).result());
 	}
 
+	boolean unchangedSince(java.time.Instant at) {
+		return Stream.of(personal, team).filter(Objects::nonNull)
+			.noneMatch(r -> r.enabled() && r.expiresAt() != null && r.expiresAt().isAfter(at) && !r.valid());
+	}
+
+	// 只核对两人实际可见的原始分组。投影会合并脱敏后的同名分组，不能用来判断记录重合。
+	Comparison comparePerson(DatasetInspection other) {
+		var left = evaluate(personal, team);
+		var right = other.evaluate(other.personal, other.team);
+		int common = 0;
+		for (var group : snapshot.groups()) {
+			if (left.includes(group) && right.includes(group)) {
+				common += group.rows();
+			}
+		}
+		var first = person(left);
+		var second = other.person(right);
+		return new Comparison(first, second, first.range().rows() - common, common, second.range().rows() - common);
+	}
+
+	private Person person(Evaluated result) {
+		Summary range = result.summary();
+		var inherited = range.hidden().stream().filter(name -> Stream.of(personal, team).filter(Objects::nonNull).noneMatch(r -> r.hidden().contains(name)))
+			.toList();
+		return new Person(target, global.reason(), global.effective() == null ? null : global.effective().minGroup(), range, inherited);
+	}
+
 	Member compare(Rule proposed) {
 		var before = evaluate(personal, team);
 		var after = evaluate(personal, proposed);
@@ -99,6 +126,15 @@ final class DatasetInspection {
 		var reasons = matched == 0 ? List.of("当前快照中没有符合授权条件的数据")
 			: decision.rows() < matched ? List.of("最小样本限制过滤了 " + (matched - decision.rows()) + " 行") : List.<String> of();
 		return new Evaluated(scope, new Outcome(source, reasons, matched, decision));
+	}
+
+	record Pair(String left, String right, int version, String base) {
+	}
+
+	record Person(Subject target, String globalReason, Integer minimum, Summary range, List<String> dependentHidden) {
+	}
+
+	record Comparison(Person left, Person right, int leftOnly, int common, int rightOnly) {
 	}
 
 	private record Evaluated(DatasetScope scope, Outcome result) {

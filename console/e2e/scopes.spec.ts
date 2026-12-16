@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 if (!process.env.ASK_E2E_PORTAL) {
-  test("数据集行列权限 · 选值、脱敏、预览失效与变更记录、授权到期管理", async ({
+  test("数据集行列权限 · 双人对照、选值、脱敏、预览失效与变更记录、授权到期管理", async ({
     page,
   }) => {
     page.setDefaultTimeout(14000);
@@ -139,6 +139,67 @@ if (!process.env.ASK_E2E_PORTAL) {
     await expect(root.locator(".grant .band").last()).toContainText(
       "禁用全部指标",
     );
+    await click("按人排查");
+    await click("双人对照");
+    const sides = root.locator(".pair-side");
+    const choose = async (i: number, id: string) => {
+      await sides.nth(i).getByRole("button", { name: "选择人员" }).click();
+      const dialog = root.getByRole("dialog");
+      const search = async (key: string) => {
+        await dialog.getByLabel("搜索授权候选").fill(key);
+        await dialog.getByRole("button", { name: "查找候选" }).click();
+      };
+      if (i === 1) {
+        await search("817234");
+        await expect(
+          dialog.locator(".subject-results button").filter({ hasText: "许晴" }),
+        ).toBeDisabled();
+      }
+      await search(id);
+      await dialog
+        .locator(".subject-results button")
+        .filter({ hasText: id })
+        .click();
+    };
+    await choose(0, "817234");
+    await choose(1, "817233");
+    await expect(root.locator(".scope-comparison .coverage")).toBeVisible();
+    const width = await root
+      .locator(".scope-comparison")
+      .evaluate((e) => e.clientWidth);
+    expect(
+      await root
+        .locator(".scope-comparison .ledger")
+        .evaluate((e) => e.clientWidth),
+    ).toBeGreaterThan(width * 0.95);
+    expect(
+      await sides
+        .first()
+        .locator(".subject-identity > div")
+        .evaluate((e) => e.clientWidth),
+    ).toBeGreaterThan(140);
+    await field("只看差异").uncheck();
+    await field("检索对照项目").fill("件数");
+    await expect(root.locator(".scope-comparison tbody tr")).toHaveCount(1);
+    await page.route(
+      "**/api/askdata/policies?*action=comparePeople",
+      (route) =>
+        route.fulfill({
+          status: 409,
+          contentType: "application/json",
+          body: "{}",
+        }),
+      { times: 1 },
+    );
+    await click("重新对照");
+    await expect(root.locator(".scope-comparison .waiting")).toContainText(
+      "未取得对照结果",
+    );
+    await expect(root.locator(".scope-comparison .coverage")).toHaveCount(0);
+    await click("重新对照");
+    await sides.first().getByRole("button", { name: "单独排查" }).click();
+    await expect(root.locator(".audit-scope .summary")).toContainText("许晴");
+    await click("返回授权列表");
     await click("变更记录");
     await expect(root.locator(".grant article")).toContainText("禁用全部指标");
     await expect(root.locator(".grant article")).toContainText("隐藏 件数");
