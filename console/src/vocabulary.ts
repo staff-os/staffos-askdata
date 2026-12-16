@@ -69,7 +69,32 @@ export type Ticket = {
   reviewer: string | null;
   reviewed: string | null;
 };
+export type ImpactValue = { value: string | null; rows: number };
+export type ImpactChange = {
+  axis: {
+    kind: "row" | "column" | "cell";
+    row: string | null;
+    column: string | null;
+  };
+  before: ImpactValue | null;
+  after: ImpactValue | null;
+  delta: string | null;
+};
+export type Impact = {
+  version: number;
+  error: string | null;
+  before:
+    | (Pick<Answer, "measure" | "op" | "group" | "total" | "rows"> & {
+        column: string | null;
+      })
+    | null;
+  sameMeasure: boolean;
+  sameAxes: boolean;
+  delta: string | null;
+  changes: ImpactChange[];
+};
 export type Workspace = {
+  pendingImpact?: Impact;
   prior?: string;
   lineage?: import("./lineage").Lineage;
   options?: Record<string, string[]>;

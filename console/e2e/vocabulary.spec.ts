@@ -91,7 +91,11 @@ if (!process.env.ASK_E2E_PORTAL) {
     await expect(root.locator(".term-trials article")).toContainText(
       "命中「库存」",
     );
+    const impact = root.getByRole("region", { name: "同题对比" });
+    await expect(impact).toContainText("生效版无法回答本题");
+    await expect(impact).toContainText("未配置词典");
     await field("负责人").fill("仓储部");
+    await expect(impact).toHaveCount(0);
     await expect(root.locator(".term-trials")).toHaveCount(0);
     await expect(root.getByRole("button", { name: "提交复核" })).toBeDisabled();
     await field("固定条件").selectOption("门店");

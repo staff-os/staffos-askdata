@@ -4824,6 +4824,67 @@ class AskdataTest {
 	}
 
 	@Test
+	void impactSameTotalAcrossWarehouses() throws Exception {
+		var route = "?dataset=" + vocabularySource("0,19,上海,普通,12\n0,69,上海,重点,8\n0,19,杭州,普通,5");
+		db.put(0, "policy", "org-13", uid, new Access.Policy("org-13", true, Access.REGIONS, Access.METRICS, true, 0));
+		var base = releaseBook(route, "", combined("上海"));
+		var terms = List.of(combined("杭州"));
+		var question = "按仓库和档位统计上海普通库存额";
+		var q = new Vocabulary.Form(1, base, terms, question, "", "");
+		var trial = api("/definitions/preview" + route, q);
+		var report = trial.path("impact");
+		assertEquals("0", report.path("delta").asString());
+		assertTrue(report.path("sameAxes").asBoolean());
+		assertEquals(4, report.path("changes").size());
+		assertEquals("上海", report.at("/changes/0/axis/row").asString());
+		assertFalse(report.at("/changes/0/after").isObject());
+		assertEquals("19", report.at("/changes/0/before/value").asString());
+		assertEquals("cell", report.at("/changes/1/axis/kind").asString());
+		var pending = api("/definitions" + route, new Vocabulary.Form(1, base, terms, question, trial.path("stamp").asString(), ""));
+		uid = 3;
+		assertEquals(report, api("/definitions" + route, null).path("pendingImpact"));
+		api("/definitions/review" + route, Map.of("id", pending.path("id").asString(), "version", 1, "approve", true, "reason", ""));
+		assertFalse(api("/definitions" + route, null).has("pendingImpact"));
+		uid = 2001;
+		api("/definitions/preview" + route, q, 409);
+	}
+
+	@Test
+	void impactNewAndIncompatibleQuestions() throws Exception {
+		var route = bookRoute();
+		var term = combined("上海");
+		var endpoint = "/definitions/preview" + route;
+		var first = api(endpoint, new Vocabulary.Form(1, "", List.of(term), term.name(), "", ""));
+		assertTrue(first.at("/impact/error").isString());
+		assertFalse(first.at("/impact/before").isObject());
+		var base = releaseBook(route, "", term);
+		var changed = new Vocabulary.Term(term.name(), List.of(), "仓储", "库存", "改为件数", "库存量", null);
+		var next = api(endpoint, new Vocabulary.Form(1, base, List.of(changed), term.name(), "", ""));
+		assertEquals("30", next.at("/impact/before/total").asString());
+		assertEquals("25", next.at("/answer/total").asString());
+		assertFalse(next.at("/impact/sameMeasure").asBoolean());
+		assertFalse(next.at("/impact/delta").isString());
+	}
+
+	@Test
+	void impactNullZeroAndPrecision() {
+		var x = new Datasets.Answer("金额", "sum", "门店", "9007199254740993.99", 3,
+			List.of(new Datasets.Row(null, null, 1), new Datasets.Row("空值", "9007199254740993.99", 2)), 1, List.of(), null, null);
+		var y = new Datasets.Answer("金额", "sum", "门店", "9007199254740994", 4,
+			List.of(new Datasets.Row("空值", "9007199254740994", 2), new Datasets.Row(null, "0", 2)), 1, List.of(), null, null);
+		var report = VocabularyImpact.compare(2, x, y);
+		assertEquals("0.01", report.delta());
+		assertEquals(2, report.changes().size());
+		assertNull(report.changes().get(0).delta());
+		assertEquals("0", report.changes().get(0).after().value());
+		assertEquals("0.01", report.changes().get(1).delta());
+		var z = new Datasets.Answer("金额", "sum", "地区", "9007199254740994", 4, y.groups(), 1, List.of(), null, null);
+		var report2 = VocabularyImpact.compare(2, x, z);
+		assertFalse(report2.sameAxes());
+		assertTrue(report2.changes().isEmpty());
+	}
+
+	@Test
 	void vocabularyCompoundFlow() throws Exception {
 		var id = vocabularySource();
 		db.put(0, "policy", "org-13", uid, new Access.Policy("org-13", true, Access.REGIONS, Access.METRICS, true, 0));

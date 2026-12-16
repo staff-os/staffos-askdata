@@ -23,6 +23,7 @@ import {
   replayValue,
   type Answer,
   type Trial,
+  type Impact,
   type Workspace,
   type Term,
   different,
@@ -33,6 +34,7 @@ import {
 } from "./vocabulary";
 import TermGuide from "./TermGuide.vue";
 import TermTrials from "./TermTrials.vue";
+import TermImpact from "./TermImpact.vue";
 import TermDirectory from "./TermDirectory.vue";
 import { inBranch, pathError } from "./termDomains";
 import TermTransfer from "./TermTransfer.vue";
@@ -75,7 +77,17 @@ const rows = ref<Term[]>([]),
   question = ref(""),
   reason = ref(""),
   saved = ref("");
-const trial = ref<{ stamp: string; answer: Answer; examples: Trial[] }>();
+type Preview = {
+  stamp: string;
+  answer: Answer;
+  examples: Trial[];
+  impact?: Impact;
+};
+const trial = ref<Preview>();
+const impact = computed(() =>
+  mode.value === "review" ? state.value?.pendingImpact : trial.value?.impact,
+);
+let revision = 0;
 const trials = computed(() =>
   mode.value === "review"
     ? state.value?.pending?.examples
@@ -149,6 +161,7 @@ defineExpose({ canLeave });
 watch(
   [rows, question],
   () => {
+    revision++;
     trial.value = undefined;
     error.value = "";
   },
@@ -277,7 +290,9 @@ async function decide(approve: boolean) {
 }
 async function test() {
   trial.value = undefined;
-  trial.value = await api(url("/preview"), body());
+  const start = revision;
+  const result = await api<Preview>(url("/preview"), body());
+  if (start === revision) trial.value = result;
 }
 const aliasText = ref("");
 watch(
@@ -654,6 +669,12 @@ function aliases(event: Event) {
                     >{{ g.label ?? "空值" }} {{ g.value ?? "—" }}</span
                   ><small v-if="result.groups.length > 6">仅展示前 6 组</small>
                 </div>
+                <TermImpact
+                  v-if="impact"
+                  :impact="impact"
+                  :answer="result"
+                  :review="mode === 'review'"
+                />
                 <TermTrials v-if="trials?.length" :trials="trials" />
               </template>
               <p v-else>

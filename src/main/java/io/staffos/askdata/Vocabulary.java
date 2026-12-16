@@ -68,13 +68,13 @@ class Vocabulary {
 		boolean edit = editor(a, h);
 		var result = new java.util.HashMap<String, Object>();
 		result.put("version", h.version());
-		result.put("live", current(a, h));
+		var live = current(a, h);
+		result.put("live", live);
 		result.put("edit", edit);
 		if (edit) {
 			if (a.has("source:read") && a.has("source:manage") && a.has("source:inspect") && a.has("source:validate")) {
 				result.put("lineage", DatasetLineage.describe(store, a.tenant(), h));
 			}
-			var live = current(a, h);
 			if (live.version() > 1 && a.has("definition:restore") && a.has("definition:preview")) {
 				var last = store.get(a.tenant(), HISTORY, key(h) + ":" + live.id(), Ticket.class);
 				if (last != null) {
@@ -94,13 +94,22 @@ class Vocabulary {
 			}
 		}
 		if (edit || a.has("definition:approve")) {
-			result.put("pending", ticket(a, h, PENDING));
+			var pending = ticket(a, h, PENDING);
+			result.put("pending", pending);
+			if (pending != null && (a.has("definition:approve") || a.has("definition:preview"))) {
+				conflict(live.id().equals(pending.form().base()) && pending.form().version() == h.version(), "待审词典已变更，请刷新");
+				var snapshot = store.need(a.tenant(), "datasetValues", key(h), Snapshot.class);
+				result.put("pendingImpact", VocabularyImpact.inspect(live, h, snapshot, pending.form().question(), pending.sample()));
+			}
 			var history = store.db.query("SELECT content FROM asset WHERE tenant=? AND kind=? AND id LIKE ? ORDER BY modified DESC LIMIT 12",
 				(r, i) -> store.json.readValue(r.getString(1), Ticket.class), a.tenant(), HISTORY, key(h) + ":%");
 			result.put("history", history);
 		}
 		access.confirm(request, a);
-		conflict(resolve(a, id, false).version() == h.version(), "数据集已更新，请刷新");
+		conflict(resolve(a, id, false).version() == h.version() && live.id().equals(current(a, h).id()), "数据集或词典已更新，请刷新");
+		if (result.containsKey("pendingImpact")) {
+			conflict(Objects.equals(result.get("pending"), ticket(a, h, PENDING)), "待审词典已变更，请刷新");
+		}
 		return result;
 	}
 
@@ -259,7 +268,10 @@ class Vocabulary {
 	}
 
 	private Datasets.Answer evaluate(Actor a, Head h, Form f, List<Example> examples) {
-		Snapshot snapshot = store.need(a.tenant(), "datasetValues", key(h), Snapshot.class);
+		return evaluate(a, h, f, examples, store.need(a.tenant(), "datasetValues", key(h), Snapshot.class));
+	}
+
+	private Datasets.Answer evaluate(Actor a, Head h, Form f, List<Example> examples, Snapshot snapshot) {
 		var parser = checkedParser(a, h, f.terms(), snapshot, examples);
 		var pick = new Datasets.Selection(h.id(), h.version(), "", "", "", "", "");
 		var question = parser.parse(f.question());
@@ -271,9 +283,14 @@ class Vocabulary {
 		var h = resolve(a, id, false);
 		baseline(a, h, f);
 		var examples = new ArrayList<Example>();
-		var answer = evaluate(a, h, f, examples);
+		var live = current(a, h);
+		var snapshot = store.need(a.tenant(), "datasetValues", key(h), Snapshot.class);
+		var answer = evaluate(a, h, f, examples, snapshot);
+		var impact = VocabularyImpact.inspect(live, h, snapshot, f.question(), answer);
 		access.confirm(request, a);
-		return Map.of("answer", answer, "stamp", stamp(a, h, f), "examples", examples);
+		baseline(a, resolve(a, id, false), f);
+		conflict(live.id().equals(f.base()), "生效词典已更新，请刷新");
+		return Map.of("answer", answer, "stamp", stamp(a, h, f), "examples", examples, "impact", impact);
 	}
 
 	Object change(Actor a, String id, Form f, String action, HttpServletRequest request) {
